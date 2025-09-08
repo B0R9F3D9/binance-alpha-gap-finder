@@ -1,0 +1,23 @@
+{
+	"name": "binance-alpha-market-maker",
+	"module": "index.ts",
+	"type": "module",
+	"private": true,
+	"scripts": {
+		"start": "bun run src/index.ts",
+		"format": "prettier --write \"**/*.{js,jsx,ts,tsx}\""
+	},
+	"devDependencies": {
+		"@trivago/prettier-plugin-sort-imports": "^5.2.2",
+		"@types/bun": "latest",
+		"@types/ws": "^8.18.1",
+		"prettier": "^3.6.2"
+	},
+	"peerDependencies": {
+		"typescript": "^5.9.2"
+	},
+	"dependencies": {
+		"discord.js": "^14.22.1",
+		"ws": "^8.18.3"
+	}
+}
