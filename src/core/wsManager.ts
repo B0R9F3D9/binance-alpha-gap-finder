@@ -116,26 +116,28 @@ class WebSocketManager {
 		}
 
 		if (!Number.isFinite(min) || min <= 0) return;
-		const gap = (max - min) / min;
+		const gap = ((max - min) / min) * 100;
 
 		const state = this.states.get(id);
 		if (!state) return;
-		const activate = !state.gapActive && gap >= this.threshold;
-		const growEnough = state.gapActive && gap >= state.lastGap * 1.1;
-		const deactivate = state.gapActive && gap < this.threshold * 0.8;
 
-		if (activate || growEnough) {
-			await this.sendNotification(symbol, gap, min, max);
+		if (gap >= this.threshold) {
+			if (state.gapActive) {
+				if (gap > state.lastGap) {
+					await this.sendNotification(symbol, gap, min, max);
+					state.lastGap = gap;
+				}
+			} else {
+				await this.sendNotification(symbol, gap, min, max);
+				state.lastGap = gap;
+			}
 			state.gapActive = true;
-			state.lastGap = gap;
-			this.states.set(id, state);
-			return;
+		} else {
+			state.gapActive = false;
+			state.lastGap = 0;
 		}
 
-		if (deactivate) {
-			state.gapActive = false;
-			this.states.set(id, state);
-		}
+		this.states.set(id, state);
 	}
 
 	private async sendNotification(
@@ -155,7 +157,7 @@ class WebSocketManager {
 		const message = `
 **GAP DETECTED!**
 - Symbol: **${symbol}**
-- Gap: **${(gap * 100).toFixed(2)}%**
+- Gap: **${gap.toFixed(2)}%**
 - Min: **${min}**
 - Max: **${max}**
 `;

@@ -2,6 +2,7 @@ import { SlashCommandBuilder } from '@discordjs/builders';
 import { ChatInputCommandInteraction } from 'discord.js';
 
 import { configManager } from '@/core/configManager';
+import { wsManager } from '@/core/wsManager';
 import type { BotConfig } from '@/types/config';
 import { getTokenIdBySymbol } from '@/utils/tokens';
 
@@ -52,6 +53,17 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 	}
 
 	configManager.updateConfig(updates);
+
+	if (configManager.getConfig().monitoringEnabled) {
+		wsManager.stopMonitoring();
+		wsManager.startMonitoring();
+		await interaction.reply({
+			content:
+				'Config updated\nMonitoring restarted\n' +
+				configManager.getConfigString(),
+		});
+	}
+
 	await interaction.reply({
 		content: 'Config updated\n' + configManager.getConfigString(),
 	});
