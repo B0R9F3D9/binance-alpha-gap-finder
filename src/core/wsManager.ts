@@ -123,7 +123,7 @@ class WebSocketManager {
 
 		if (gap >= this.threshold) {
 			if (state.gapActive) {
-				if (gap > state.lastGap) {
+				if (gap > state.lastGap * 1.25) {
 					await this.sendNotification(symbol, gap, min, max);
 					state.lastGap = gap;
 				}
