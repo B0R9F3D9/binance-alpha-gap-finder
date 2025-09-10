@@ -40,8 +40,8 @@ class ConfigManager {
 			[
 				`- Monitoring: **${monitoringEnabled ? 'Yes' : 'No'}**`,
 				`- Tokens: **${tokens.length ? tokens.map(t => t.symbol).join(', ') : 'None'}**`,
-				`- Min volume: **${minVolume}**`,
-				`- Min gap: **${minGap}%**`,
+				`- Min volume: **${minVolume.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}**`,
+				`- Min gap: **${minGap.toFixed(2)}%**`,
 				`- Buffer: **${bufferSize}**`,
 				`- Channel: **${targetChannel ? `<#${targetChannel}>` : 'None'}**`,
 			].join('\n')
