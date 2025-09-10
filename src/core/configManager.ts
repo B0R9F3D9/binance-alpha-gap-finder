@@ -2,7 +2,8 @@ import type { BotConfig } from '@/types/config';
 
 export const defaultConfig: BotConfig = {
 	monitoringEnabled: false,
-	threshold: 0.05,
+	minVolume: 1000,
+	minGap: 0.1,
 	tokens: [],
 	bufferSize: 10,
 	targetChannel: '',
@@ -20,25 +21,30 @@ class ConfigManager {
 	}
 
 	updateConfig(updates: Partial<BotConfig>) {
-		console.debug('Updating config:', updates);
+		console.debug('Updating config:', this.config, updates);
 		this.config = { ...this.config, ...updates };
 	}
 
 	getConfigString() {
-		const { monitoringEnabled, tokens, threshold, bufferSize, targetChannel } =
-			this.config;
+		const {
+			monitoringEnabled,
+			tokens,
+			minGap,
+			minVolume,
+			bufferSize,
+			targetChannel,
+		} = this.config;
 
 		return (
 			'**Current config:**\n' +
 			[
-				`Monitoring: **${monitoringEnabled ? 'Yes' : 'No'}**`,
-				`Tokens: **${tokens.length ? tokens.map(t => t.symbol).join(', ') : 'None'}**`,
-				`Threshold: **${threshold}%**`,
-				`Buffer: **${bufferSize}**`,
-				`Channel: **${targetChannel ? `<#${targetChannel}>` : 'None'}**`,
-			]
-				.map(line => `- ${line}`)
-				.join('\n')
+				`- Monitoring: **${monitoringEnabled ? 'Yes' : 'No'}**`,
+				`- Tokens: **${tokens.length ? tokens.map(t => t.symbol).join(', ') : 'None'}**`,
+				`- Min volume: **${minVolume}**`,
+				`- Min gap: **${minGap}%**`,
+				`- Buffer: **${bufferSize}**`,
+				`- Channel: **${targetChannel ? `<#${targetChannel}>` : 'None'}**`,
+			].join('\n')
 		);
 	}
 }

@@ -17,8 +17,14 @@ export const data = new SlashCommandBuilder()
 	)
 	.addNumberOption(option =>
 		option
-			.setName('threshold')
-			.setDescription('Gap threshold in %(e.g. 0.05)')
+			.setName('min-volume')
+			.setDescription('Minimum volume in $(e.g. 1000)')
+			.setRequired(false),
+	)
+	.addNumberOption(option =>
+		option
+			.setName('min-gap')
+			.setDescription('Minimum gap in %(e.g. 0.1)')
 			.setRequired(false),
 	)
 	.addIntegerOption(option =>
@@ -30,7 +36,8 @@ export const data = new SlashCommandBuilder()
 
 export async function execute(interaction: ChatInputCommandInteraction) {
 	const tokens = interaction.options.getString('tokens');
-	const threshold = interaction.options.getNumber('threshold');
+	const minVolume = interaction.options.getNumber('min-volume');
+	const minGap = interaction.options.getNumber('min-gap');
 	const bufferSize = interaction.options.getInteger('buffer-size');
 
 	const updates: Partial<BotConfig> = {};
@@ -42,7 +49,8 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 			updates.tokens.push({ id, symbol });
 		}
 	}
-	if (threshold) updates.threshold = threshold;
+	if (minVolume) updates.minVolume = minVolume;
+	if (minGap) updates.minGap = minGap;
 	if (bufferSize) updates.bufferSize = bufferSize;
 
 	if (Object.keys(updates).length === 0) {
@@ -57,7 +65,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 	if (configManager.getConfig().monitoringEnabled) {
 		wsManager.stopMonitoring();
 		wsManager.startMonitoring();
-		await interaction.reply({
+		return await interaction.reply({
 			content:
 				'Config updated\nMonitoring restarted\n' +
 				configManager.getConfigString(),

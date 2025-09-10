@@ -9,7 +9,8 @@ class WebSocketManager {
 	private discordClient: Client | null = null;
 	private tokens: BotConfig['tokens'] = [];
 	private bufferSize: BotConfig['bufferSize'] = 0;
-	private threshold: BotConfig['threshold'] = 0;
+	private minVolume: BotConfig['minVolume'] = 0;
+	private minGap: BotConfig['minGap'] = 0;
 	private buffers: Map<string, number[]> = new Map();
 	private states: Map<string, { gapActive: boolean; lastGap: number }> =
 		new Map();
@@ -23,7 +24,8 @@ class WebSocketManager {
 
 		this.tokens = config.tokens;
 		this.bufferSize = config.bufferSize;
-		this.threshold = config.threshold;
+		this.minVolume = config.minVolume;
+		this.minGap = config.minGap;
 		for (const s of this.tokens) {
 			const key = s.id;
 			this.buffers.set(key, []);
@@ -40,7 +42,8 @@ class WebSocketManager {
 		this.ws = null;
 		this.tokens = [];
 		this.bufferSize = 0;
-		this.threshold = 0;
+		this.minVolume = 0;
+		this.minGap = 0;
 		this.buffers.clear();
 		this.states.clear();
 	}
@@ -101,6 +104,8 @@ class WebSocketManager {
 		if (!symbol) return;
 		const price = Number(trade.data.p);
 		if (!Number.isFinite(price)) return;
+		const volume = Number(trade.data.q) * price;
+		if (volume < this.minVolume) return;
 
 		const buf = this.buffers.get(id);
 		if (!buf) return;
@@ -121,14 +126,14 @@ class WebSocketManager {
 		const state = this.states.get(id);
 		if (!state) return;
 
-		if (gap >= this.threshold) {
+		if (gap >= this.minGap) {
 			if (state.gapActive) {
 				if (gap > state.lastGap * 1.25) {
-					await this.sendNotification(symbol, gap, min, max);
+					await this.sendNotification(symbol, gap, min, max, volume);
 					state.lastGap = gap;
 				}
 			} else {
-				await this.sendNotification(symbol, gap, min, max);
+				await this.sendNotification(symbol, gap, min, max, volume);
 				state.lastGap = gap;
 			}
 			state.gapActive = true;
@@ -145,6 +150,7 @@ class WebSocketManager {
 		gap: number,
 		min: number,
 		max: number,
+		volume: number,
 	) {
 		if (!this.discordClient) throw new Error('Discord client not set');
 
@@ -154,13 +160,14 @@ class WebSocketManager {
 		) as TextChannel;
 		if (!channel) return;
 
-		const message = `
-**GAP DETECTED!**
-- Symbol: **${symbol}**
-- Gap: **${gap.toFixed(2)}%**
-- Min: **${min}**
-- Max: **${max}**
-`;
+		const message = [
+			'**GAP DETECTED!**',
+			`- Symbol: **${symbol}**`,
+			`- Gap: **${gap.toFixed(2)}%**`,
+			`- Min: **${min}**`,
+			`- Max: **${max}**`,
+			`- Volume: **${volume.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}**`,
+		].join('\n');
 		await channel.send(message);
 	}
 }
